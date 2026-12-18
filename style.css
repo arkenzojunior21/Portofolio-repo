@@ -214,9 +214,10 @@ body:not(.ready) .playground { display:block; }
 
 /* Floating navigation */
 body { padding-top: 82px; }
-html { scroll-padding-top: 90px; }
+html { scroll-padding-top: 0; }
+#utama, #kontak { scroll-margin-top: 82px; }
 .island {
-  position: fixed; z-index: 4; top: 14px; left: 50%; transform:translateX(-50%);
+  position: absolute; z-index: 4; top: 14px; left: 50%; transform:translateX(-50%);
   width:min(930px,96%); min-height:60px; gap:20px; padding:8px 14px 8px 21px;
   justify-content:space-between; flex-wrap:nowrap; border:1px solid #ffffff29; border-radius:36px;
   background:#0b0a1bea; backdrop-filter:blur(20px); box-shadow:0 8px 28px #08051b45;

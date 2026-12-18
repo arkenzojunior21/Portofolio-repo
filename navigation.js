@@ -32,10 +32,9 @@ function expand(open) {
   toggle.setAttribute("aria-expanded", String(open));
 }
 function compact() {
-  island.classList.toggle("compact", narrow.matches || scrollY > 90);
+  island.classList.toggle("compact", narrow.matches);
 }
 compact();
-addEventListener("scroll", compact, { passive: true });
 narrow.addEventListener("change", compact);
 toggle.onclick = () => expand(!island.classList.contains("open"));
 document.addEventListener("click", (e) => {
