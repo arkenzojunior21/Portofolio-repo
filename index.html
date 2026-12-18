@@ -7,8 +7,10 @@
   <meta name="description" content="Portofolio Junior Arkenzo, Fullstack Developer. Jelajahi empat proyek web dan kode sumbernya.">
   <title>Junior Arkenzo — Fullstack Developer</title>
   <link rel="stylesheet" href="style.css">
+  <script defer src="assets/scene.min.js"></script>
 </head>
 <body>
+<span id="help" hidden>Seret atau gunakan tombol panah untuk memutar. Klik atau tekan Enter untuk berinteraksi. Home untuk mengatur ulang.</span>
 <a class="skip" href="#utama">Langsung ke konten</a>
 <header class="shell">
   <a class="brand" href="#utama"><b aria-hidden="true">aj.</b> Junior Arkenzo</a>
@@ -17,32 +19,40 @@
 <main id="utama">
   <section class="shell hero" aria-labelledby="identitas">
     <div class="intro">
-      <p class="role"><i></i> Fullstack Developer</p>
+      <p class="role"><img src="assets/junior-arkenzo.png" alt="Potret Junior Arkenzo" width="48" height="48"> Fullstack Developer</p>
       <h1 id="identitas">Junior<br><em>Arkenzo.</em></h1>
       <p class="bio">Saya membangun aplikasi web untuk kebutuhan sehari-hari, dari layanan laundry hingga pengelolaan kas. Keahlian utama saya JavaScript, C++, dan Python.</p>
       <a class="cta" href="#proyek">Lihat proyek <span aria-hidden="true">↓</span></a>
     </div>
-    <div class="art"><div class="dots"></div><img class="portrait" src="assets/junior-arkenzo.png" alt="Potret Junior Arkenzo" width="1122" height="1402"><div class="stem"></div><div class="orb"></div><div class="base"></div></div>
+    <div class="art">
+      <img class="fallback" src="assets/junior-arkenzo.png" alt="">
+      <div class="stage" data-name="Komputer retro"></div>
+      <div class="controls">
+        <button id="screen">Ganti layar</button>
+        <button id="explode" aria-pressed="false">Bongkar</button>
+        <button id="pause" aria-label="Jeda animasi" title="Jeda animasi">Ⅱ</button>
+      </div>
+    </div>
   </section>
   <section id="proyek" class="shell section" aria-labelledby="judul-proyek">
     <h2 id="judul-proyek">Proyek pilihan<span>.</span></h2>
     <div class="grid">
-      <article class="card theme-0"><div class="stripe" aria-hidden="true"></div>
+      <article class="card theme-0"><div class="stage"></div>
         <p class="language">JavaScript</p><h3>Aegis</h3>
         <p>Halaman pengenalan aplikasi dukungan kesehatan mental untuk keluarga di Surabaya.</p>
         <a href="https://github.com/arkenzojunior21/aegis-mental-health" aria-label="Lihat kode Aegis">Lihat kode ↗</a>
       </article>
-      <article class="card theme-1"><div class="stripe" aria-hidden="true"></div>
+      <article class="card theme-1"><div class="stage"></div>
         <p class="language">TypeScript</p><h3>JinjaLaundry</h3>
         <p>Marketplace untuk menemukan toko laundry di Surabaya dan membandingkan layanan serta harga.</p>
         <a href="https://github.com/arkenzojunior21/JinjaLaundry" aria-label="Lihat kode JinjaLaundry">Lihat kode ↗</a>
       </article>
-      <article class="card theme-2"><div class="stripe" aria-hidden="true"></div>
+      <article class="card theme-2"><div class="stage"></div>
         <p class="language">PHP</p><h3>Absensi ELITE</h3>
         <p>Aplikasi untuk mengelola piket, melihat riwayat kehadiran, dan menyusun rekap absensi.</p>
         <a href="https://github.com/arkenzojunior21/absensi-elite" aria-label="Lihat kode Absensi ELITE">Lihat kode ↗</a>
       </article>
-      <article class="card theme-3"><div class="stripe" aria-hidden="true"></div>
+      <article class="card theme-3"><div class="stage"></div>
         <p class="language">PHP</p><h3>WebKasELITE</h3>
         <p>Aplikasi kas untuk mencatat pembayaran anggota dan meninjau laporan keuangan.</p>
         <a href="https://github.com/arkenzojunior21/WebKasELITE" aria-label="Lihat kode WebKasELITE">Lihat kode ↗</a>
