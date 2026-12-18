@@ -397,6 +397,98 @@ function project(root, name) {
   };
 }
 
+function keyboard(root, schedule) {
+  const buttons = [...document.querySelectorAll(".orbit button")];
+  const board = group(root);
+  box(board, 0x594695, 5.55, 3.05, 0.44, 0.21, 0, 0, -0.29);
+  box(board, 0xa48af6, 5.52, 3.02, 0.26, 0.13, 0, 0, -0.1);
+  box(board, dark, 5.24, 2.73, 0.14, 0.07, 0, 0, 0.015);
+  const keys = buttons.map((button, i) => {
+    const color = button.style.getPropertyValue("--color");
+    const key = group(
+      board,
+      ((i % 4) - 1.5) * 1.28,
+      i < 4 ? 0.65 : -0.65,
+      0.15,
+    );
+    const cap = box(
+      key,
+      [
+        0xffcf4c, 0x64aeff, 0x73e6fa, 0xffe5f2, 0xbdb3ff, 0x9fe697, 0x79cffe,
+        0x98baff,
+      ][i],
+      1.18,
+      1.18,
+      0.45,
+      0.12,
+    );
+    const { ctx, map } = texture(384, 384);
+    ctx.fillStyle = "#171632";
+    ctx.save();
+    ctx.translate(69, 36);
+    ctx.scale(10.25, 10.25);
+    ctx.fill(new Path2D(button.querySelector("path").getAttribute("d")));
+    ctx.restore();
+    ctx.font = "bold 46px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(button.textContent, 192, 345, 351);
+    const face = mesh(
+      key,
+      new T.PlaneGeometry(1.03, 1.03),
+      new T.MeshBasicMaterial({ map, transparent: true }),
+      0,
+      0,
+      0.228,
+    );
+    cap.userData.index = face.userData.index = i;
+    const light = box(
+      board,
+      new T.MeshBasicMaterial({ color }),
+      1.24,
+      1.24,
+      0.11,
+      0.05,
+      key.position.x,
+      key.position.y,
+      0.117,
+    );
+    return { key, light };
+  });
+  let active = 2,
+    press = 0,
+    hover = -1;
+  document.addEventListener("tech-select", (e) => {
+    active = e.detail;
+    press = 1;
+    schedule();
+  });
+  return {
+    hover(hit) {
+      hover = hit?.userData.index ?? -1;
+    },
+    click(hit) {
+      const index = hit?.userData.index;
+      if (index !== undefined) buttons[index].click();
+      else if (!hit) buttons[(active + 1) % buttons.length].click();
+    },
+    animate(t, f) {
+      board.rotation.z = 0.025 * Math.sin(t * 1.3);
+      board.rotation.y = 0.07 * Math.sin(t);
+      press *= 1 - f;
+      keys.forEach(({ key, light }, i) => {
+        const z =
+          i === active
+            ? 0.44 + 0.04 * Math.sin(t * 3) - press * 0.59
+            : i === hover
+              ? 0.35
+              : 0.2;
+        key.position.z += (z - key.position.z) * f;
+        light.visible = i === active || i === hover;
+      });
+    },
+  };
+}
+
 // Copy only visible views from a single WebGL context.
 function start(renderer) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -422,15 +514,18 @@ function start(renderer) {
     camera.position.z = 15;
     const name = host.dataset.model;
     const game = name === "arena";
-    const model = game
-      ? arena(root, canvas, camera, schedule)
-      : name
-        ? project(root, name)
-        : computer(root);
+    const stack = name === "keyboard";
+    const model = stack
+      ? keyboard(root, schedule)
+      : game
+        ? arena(root, canvas, camera, schedule)
+        : name
+          ? project(root, name)
+          : computer(root);
     scene.add(new T.HemisphereLight(0xfff5ff, 0x8260d9, 1.78));
     add(scene, new T.DirectionalLight(0xffeadb, 2.4), 4, 6, 5);
     add(scene, new T.DirectionalLight(0xc7bdff, 3.4), -4, 3, -3);
-    const home = game ? 0 : i ? -0.33 : -0.47;
+    const home = game ? 0 : stack ? -0.12 : i ? -0.33 : -0.47;
     root.rotation.set(game ? 1.03 : i ? 0.17 : 0.31, home, 0);
     let yaw = home,
       pitch = i ? 0.17 : 0.31,
@@ -449,8 +544,8 @@ function start(renderer) {
           canvas.width = width;
           canvas.height = height;
           camera.top = Math.max(
-            game ? 3.55 : i ? 2 : 3.25,
-            ((game ? 4.9 : i ? 2 : 3.98) * h) / w,
+            game ? 3.55 : stack ? 2.32 : i ? 2 : 3.25,
+            ((game ? 4.9 : stack ? 3.28 : i ? 2 : 3.98) * h) / w,
           );
           camera.right = (camera.top * w) / h;
           camera.left = -camera.right;
@@ -489,7 +584,7 @@ function start(renderer) {
       },
     };
     if (!game) {
-      function interact(e) {
+      function pick(e) {
         let hit;
         if (e) {
           const rect = canvas.getBoundingClientRect();
@@ -502,7 +597,10 @@ function start(renderer) {
           );
           hit = ray.intersectObject(root)[0]?.object;
         }
-        model.click(hit);
+        return hit;
+      }
+      function interact(e) {
+        model.click(pick(e));
         schedule();
       }
       canvas.onpointerdown = (e) => {
@@ -511,6 +609,7 @@ function start(renderer) {
         hover = 0;
       };
       canvas.onpointermove = (e) => {
+        if (stack && !paused) model.hover(drag ? null : pick(e));
         if (drag) {
           yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
           pitch = T.MathUtils.clamp(
@@ -523,6 +622,7 @@ function start(renderer) {
         schedule();
       };
       canvas.onpointerleave = () => {
+        if (stack) model.hover(null);
         hover = 0;
       };
       canvas.onpointercancel = () => {
