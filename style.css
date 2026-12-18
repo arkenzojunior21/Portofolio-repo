@@ -212,38 +212,6 @@ body:not(.ready) .playground { display:block; }
   .score { margin-top:12px; padding-top:10px; }
 }
 
-/* Top-edge navigation */
-body { padding-top: 82px; }
-html { scroll-padding-top: 0; }
-#utama, #kontak { scroll-margin-top: 82px; }
-.island {
-  position: absolute; z-index: 4; top: 0; left: 50%; transform:translateX(-50%);
-  width:min(930px,96%); min-height:60px; gap:20px; padding:8px 14px 8px 21px;
-  justify-content:space-between; flex-wrap:nowrap; border:1px solid #ffffff29; border-top:0; border-radius:0 0 24px 24px;
-  background:#0b0a1bea; backdrop-filter:blur(20px); box-shadow:0 8px 28px #08051b45;
-}
-.island .mark { width:34px; }
-.island .brand { gap:9px; white-space:nowrap; }
-.island nav { gap:clamp(18px,2vw,30px); font-size:.95rem; }
-.island nav a { white-space:nowrap; }
-.island .github { border-color:#ffffff38; }
-.island .contact-link { color:var(--pink); }
-#island-toggle { display:none; }
-.island.compact { width:min(335px,94vw); min-height:52px; padding:7px 14px; gap:8px; flex-wrap:wrap; }
-.island.compact .brand { font-size:.9rem; }
-.compact #island-toggle { display:flex; align-items:center; gap:10px; border:0; background:transparent; color:#87f7d9; padding:9px 4px; }
-#island-toggle i { width:8px; height:8px; border-bottom:2px solid; border-right:2px solid; transform:translateY(-2px) rotate(45deg); }
-.open #island-toggle i { transform:translateY(2px) rotate(225deg); }
-.compact nav { display:none; }
-.island.compact.open { border-radius:0 0 26px 26px; width:min(395px,94vw); }
-.compact.open nav { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:6px; padding-bottom:6px; }
-.compact.open nav a { background:#ffffff0b; border-radius:14px; text-align:center; padding:14px 4px; border:none; }
-.compact.open nav a::after { display:none; }
-.compact.open nav a[aria-current] { background:#ffabd924; }
-@media(max-width:370px){
-  .island.compact .brand { font-size:.8rem; gap:5px; }
-  .compact #island-toggle { font-size:.78rem; }
-}
 .models { min-width:0; }
 .models .stage { aspect-ratio:1.42; }
 .models .stage::after { content:'Klik tombol atau seret untuk memutar'; bottom:0; }
@@ -253,22 +221,8 @@ html { scroll-padding-top: 0; }
 .orbit { touch-action:pan-y; }
 .orbit button { transition:box-shadow .3s; }
 .orbit button:active svg { transform:scale(.85); }
-.contact { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8%; min-height:calc(100svh - 100px); }
-.contact h1 span,.channels span { color:var(--pink); }
-.channels a { display:block; border-top:1px solid var(--line); padding:25px 0; font:650 clamp(1.4rem,3vw,2.6rem) Bricolage,sans-serif; text-decoration:none; letter-spacing:-.04em; }
-.channels small { display:block; letter-spacing:0; color:var(--muted); font:500 1rem Figtree,sans-serif; margin-bottom:10px; }
-.channels span { float:right; }
-.channels a:last-child { font:600 1rem Figtree,sans-serif; letter-spacing:0; }
-@media(max-width:760px){
-  .contact { grid-template-columns:1fr; gap:38px; padding-block:48px; min-height:0; }
-}
 @media(prefers-reduced-motion:no-preference){
-  .island { transition:width .38s cubic-bezier(.22,.82,.28,1),border-radius .3s,min-height .3s; }
-  .compact.open nav { animation:arrive .24s ease-out; }
-  #island-toggle i { transition:transform .24s; }
   .models.show-orbit .orbit, .models .stage { animation:arrive .3s ease-out; }
-  .channels a { transition:color .2s,padding-left .2s; }
-  .channels a:hover { padding-left:8px; }
   @keyframes levitate { 0%,100% { translate:0 -4px; } 50% { translate:0 4px; } }
   body:not(.paused) #emblem { animation:levitate 3.5s ease-in-out infinite; }
 }
@@ -277,20 +231,64 @@ html { scroll-padding-top: 0; }
 #emblem:focus-visible { outline:3px solid var(--pink); outline-offset:5px; }
 body { min-height:100svh; }
 
+/* Navigation stays visible while the document scrolls. */
+:root { --header-height:76px; scroll-padding-top:var(--header-height); }
+.site-header { position:sticky; top:0; z-index:4; min-height:var(--header-height); padding:0 clamp(18px,3vw,64px); background:#171632f5; backdrop-filter:blur(14px); }
+.site-header .brand { white-space:nowrap; }
+.site-header nav { position:relative; gap:clamp(16px,2vw,34px); }
+.site-header nav a { white-space:nowrap; }
+.site-header .brand[aria-current] { color:var(--pink); }
+@media(max-width:960px) {
+  :root { --header-height:100px; }
+  .site-header { flex-wrap:wrap; justify-content:flex-start; gap:0; padding:0; }
+  .site-header .brand { height:52px; padding-inline:16px; }
+  .site-header .mark { width:32px; }
+  .site-header .github { margin:0 16px 0 auto; font-size:.85rem; }
+  .site-header nav { order:1; width:100%; height:47px; justify-content:space-between; gap:0; padding-inline:16px; font-size:.9rem; }
+  .site-header nav a { flex:none; }
+  .site-header nav a:not(.github)::after { bottom:-10px; }
+}
+
+@media(max-width:590px) {
+  .site-header .wide { display:none; }
+  .site-header .short { display:inline; }
+  .site-header nav { padding-inline:3%; font-size:clamp(.7rem,3.45vw,.9rem); }
+}
+
+/* Contact */
+.contact { margin-block:36px 54px; padding:clamp(24px,4vw,60px); background:linear-gradient(115deg,#bdb5ff,#f6dff2 77%); border-radius:36px; color:#201d40; }
+.ready .contact { display:grid; grid-template-columns:45% minmax(0,1fr); align-items:center; gap:6%; }
 .handset { display:none; }
-.ready .contact { grid-template-columns:45% 51%; gap:28px 4%; align-content:center; padding-block:32px; }
-.ready .handset { display:block; grid-column:2; grid-row:1 / 3; }
-.handset .stage { aspect-ratio:1; }
-.handset .stage::after { content:'Seret untuk memutar · Klik untuk mengganti layar'; bottom:0; }
-.handset .controls { margin-top:18px; }
-.ready .channels a { padding-block:17px; }
-.ready .channels a:not(:last-child) { font-size:clamp(1.35rem,2.4vw,2rem); }
-.channels a.preview { color:var(--pink); }
-.channels a.preview small::before { content:'●'; color:#76ffe1; margin-right:8px; }
-@media(max-width:760px) {
-  .ready .contact { grid-template-columns:1fr; gap:24px; }
-  .ready .handset { grid-column:1; grid-row:2; width:min(100%,400px); justify-self:center; }
-  .handset .stage::after { content:'Seret untuk memutar'; }
-  .handset .controls { margin-top:12px; }
-  .ready .contact h1 { margin-block:14px; }
+.ready .handset { display:grid; justify-items:center; background:radial-gradient(ellipse,#9877d8a6,transparent 68%); }
+.handset .stage { width:100%; aspect-ratio:1.06; }
+.handset .stage::after { content:'Seret untuk memutar'; color:#352c60; bottom:0; }
+.handset button { color:#fff; margin-top:14px; }
+.handset button:hover { background:#493977; }
+.channels p { font-weight:700; letter-spacing:.13em; text-transform:uppercase; font-size:.85rem; }
+.channels h2 { font-size:clamp(2.6rem,5.2vw,5rem); line-height:1.07; margin:10px 0 26px; }
+.channels a { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:16px; padding:16px 12px; text-decoration:none; color:inherit; border-top:1px solid #44306836; }
+.channels svg { width:32px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.channels small { display:block; font-weight:600; margin-bottom:3px; color:#554579; }
+.channels strong { font-size:clamp(1rem,1.55vw,1.3rem); overflow-wrap:anywhere; }
+.channels a > span:last-child { font-size:1.6rem; }
+.channels a:is(.preview,:hover,:focus-visible) { border-radius:16px; background:#ffffffa6; border-color:transparent; }
+.contact :focus-visible { outline:3px solid #392482; }
+@media(prefers-reduced-motion:no-preference) {
+  .channels a { transition:background .2s,border-radius .2s; }
+  .channels a > span:last-child { transition:transform .22s; }
+  .channels a:hover > span:last-child { transform:translate(3px,-3px); }
+}
+@media(max-width:860px) {
+  .contact,.ready .contact { grid-template-columns:1fr; gap:12px; padding:clamp(14px,4vw,32px); border-radius:24px; margin-block:24px; }
+  .channels { grid-row:1; padding-top:12px; }
+  .channels h2 { margin-bottom:18px; }
+  .channels a { gap:10px; padding:13px 8px; }
+  .channels svg { width:24px; }
+  .channels strong { font-size:clamp(.8rem,3.6vw,1.05rem); }
+  .channels a > span:last-child { font-size:1.1rem; }
+  .handset { width:min(100%,350px); justify-self:center; }
+}
+@media(max-width:380px) {
+  .contact { width:94%; }
+  .channels a { gap:6px; padding-inline:5px; }
 }

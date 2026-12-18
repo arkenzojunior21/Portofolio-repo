@@ -503,7 +503,7 @@ function contactPhone(root, schedule) {
   box(phone, purple, 1.89, 2.35, 0.07, 0.035, 0, -0.46, -0.47);
   for (let j = 0; j < 4; j++)
     box(phone, dark, 0.69, 0.075, 0.05, 0.02, 0, 1.36 - j * 0.16, -0.445);
-  const links = [...document.querySelectorAll(".channels a:not([data-page])")];
+  const links = [...document.querySelectorAll(".channels a")];
   const { ctx, map } = texture(768, 512);
   mesh(
     phone,
@@ -518,7 +518,7 @@ function contactPhone(root, schedule) {
   function show(index) {
     current = index;
     const link = links[index];
-    const accent = index ? "#76ffe1" : "#ff9bcf";
+    const accent = ["#76ffe1", "#ffcb75", "#ff9bcf"][index];
     ctx.fillStyle = "#151532";
     ctx.fillRect(0, 0, 768, 512);
     ctx.fillStyle = accent;
@@ -531,10 +531,11 @@ function contactPhone(root, schedule) {
     ctx.fillText(link.querySelector("small").textContent, 384, 224);
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 68px monospace";
-    ctx.fillText(link.childNodes[1].textContent.trim(), 384, 340, 710);
-    for (let i = 0; i < 2; i++) {
+    const lines = link.querySelector("strong").textContent.split(/(?=@)/);
+    lines.forEach((line, i) => ctx.fillText(line, 384, lines.length > 1 ? 313 + i * 70 : 340, 710));
+    for (let i = 0; i < links.length; i++) {
       ctx.fillStyle = i === index ? accent : "#585579";
-      ctx.fillRect(315 + 79 * i, 435, 60, 13);
+      ctx.fillRect(275 + 79 * i, 435, 60, 13);
     }
     map.needsUpdate = true;
     links.forEach((el, i) => el.classList.toggle("preview", i === index));
@@ -543,7 +544,7 @@ function contactPhone(root, schedule) {
   links.forEach((link, i) => {
     link.onpointerenter = link.onfocus = () => show(i);
   });
-  document.querySelector("#change-contact").onclick = () => show(1 - current);
+  document.querySelector("#change-contact").onclick = () => show((current + 1) % links.length);
   show(0);
   const keys = [];
   for (let i = 0; i < 12; i++) {
@@ -608,7 +609,7 @@ function contactPhone(root, schedule) {
     click(hit) {
       pressed = keys.find((k) => hit?.parent === k);
       if (pressed) pressed.position.z = 0.49;
-      show(hit?.parent === chat ? 0 : hit?.parent === mail ? 1 : 1 - current);
+      show(hit?.parent === chat ? 0 : hit?.parent === mail ? 1 : (current + 1) % links.length);
     },
     animate(t, f) {
       keys.forEach((k) => (k.position.z += (0.6 - k.position.z) * f));

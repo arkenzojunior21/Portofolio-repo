@@ -24,49 +24,27 @@ document.addEventListener("click", async (event) => {
   location.assign(link.href);
 });
 
-const island = document.querySelector(".island");
-const toggle = document.querySelector("#island-toggle");
-const narrow = matchMedia("(max-width: 920px)");
-function expand(open) {
-  island.classList.toggle("open", open);
-  toggle.setAttribute("aria-expanded", String(open));
-}
-function compact() {
-  island.classList.toggle("compact", narrow.matches);
-}
-compact();
-narrow.addEventListener("change", compact);
-toggle.onclick = () => expand(!island.classList.contains("open"));
-document.addEventListener("click", (e) => {
-  if (!island.contains(e.target) || e.target.closest("a")) expand(false);
-});
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && island.classList.contains("open")) {
-    expand(false);
-    toggle.focus();
-  }
-});
-island.addEventListener("focusout", (e) => {
-  if (!island.contains(e.relatedTarget)) expand(false);
-});
-const menu = [
-  ...document.querySelectorAll('nav a[href^="#"]:not(.contact-link)'),
-];
+const header = document.querySelector(".site-header");
+
+const menu = [...header.querySelectorAll('a[href^="#"]')];
 if (menu.length) {
-  const sections = menu.map((a) => document.querySelector(a.hash));
+  const sections = menu.map(link => document.querySelector(link.hash));
+  let active;
   function trackSection() {
-    const current = sections.findLastIndex(
-      (el) => el.getBoundingClientRect().top <= 155,
-    );
-    toggle.querySelector("span").textContent =
-      menu[current]?.textContent || "Menu";
-    menu.forEach((a, i) => {
-      if (i === current) a.setAttribute("aria-current", "location");
-      else a.removeAttribute("aria-current");
-    });
+    const line = header.offsetHeight + Math.min(120, innerHeight * .16);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = atEnd ? menu.length - 1 :
+      Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= line));
+    if (active === menu[index]) return;
+    active?.removeAttribute("aria-current");
+    active = menu[index];
+    active.setAttribute("aria-current", "location");
+
   }
-  addEventListener("scroll", trackSection, { passive: true });
+  addEventListener("scroll", trackSection, {passive:true});
   addEventListener("resize", trackSection);
+  addEventListener("pageshow", trackSection);
+  new ResizeObserver(trackSection).observe(document.body);
   trackSection();
 }
 
