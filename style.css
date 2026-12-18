@@ -212,14 +212,14 @@ body:not(.ready) .playground { display:block; }
   .score { margin-top:12px; padding-top:10px; }
 }
 
-/* Floating navigation */
+/* Top-edge navigation */
 body { padding-top: 82px; }
 html { scroll-padding-top: 0; }
 #utama, #kontak { scroll-margin-top: 82px; }
 .island {
-  position: absolute; z-index: 4; top: 14px; left: 50%; transform:translateX(-50%);
+  position: absolute; z-index: 4; top: 0; left: 50%; transform:translateX(-50%);
   width:min(930px,96%); min-height:60px; gap:20px; padding:8px 14px 8px 21px;
-  justify-content:space-between; flex-wrap:nowrap; border:1px solid #ffffff29; border-radius:36px;
+  justify-content:space-between; flex-wrap:nowrap; border:1px solid #ffffff29; border-top:0; border-radius:0 0 24px 24px;
   background:#0b0a1bea; backdrop-filter:blur(20px); box-shadow:0 8px 28px #08051b45;
 }
 .island .mark { width:34px; }
@@ -235,7 +235,7 @@ html { scroll-padding-top: 0; }
 #island-toggle i { width:8px; height:8px; border-bottom:2px solid; border-right:2px solid; transform:translateY(-2px) rotate(45deg); }
 .open #island-toggle i { transform:translateY(2px) rotate(225deg); }
 .compact nav { display:none; }
-.island.compact.open { border-radius:26px; width:min(395px,94vw); }
+.island.compact.open { border-radius:0 0 26px 26px; width:min(395px,94vw); }
 .compact.open nav { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:6px; padding-bottom:6px; }
 .compact.open nav a { background:#ffffff0b; border-radius:14px; text-align:center; padding:14px 4px; border:none; }
 .compact.open nav a::after { display:none; }
