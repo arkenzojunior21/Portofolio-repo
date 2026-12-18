@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211f49">
-  <meta name="description" content="Portofolio Junior Arkenzo, Fullstack Developer. Jelajahi empat proyek web dan kode sumbernya.">
+  <meta name="description" content="Portofolio Junior Arkenzo, Fullstack Developer. Proyek web dan simulator robotik dari siswa SMKN 2 Surabaya.">
   <title>Junior Arkenzo — Fullstack Developer</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="assets/scene.min.js"></script>
+  <script defer src="navigation.js"></script>
 </head>
 <body>
 <span id="help" hidden>Seret atau gunakan tombol panah untuk memutar. Klik atau tekan Enter untuk berinteraksi. Home untuk mengatur ulang.</span>
 <a class="skip" href="#utama">Langsung ke konten</a>
 <header class="shell">
-  <a class="brand" href="#utama"><b aria-hidden="true">aj.</b> Junior Arkenzo</a>
-  <nav aria-label="Navigasi utama"><a href="#proyek">Proyek</a><a href="#keahlian">Keahlian</a><a class="github" href="https://github.com/arkenzojunior21">GitHub ↗</a></nav>
+  <a class="brand" href="#utama"><b aria-hidden="true">ja</b> Junior Arkenzo</a>
+  <nav aria-label="Navigasi utama"><a href="#proyek">Proyek</a><a href="#keahlian">Tech stack</a><a href="#tentang">Tentang</a><a href="#robotik">Robotik</a><a class="github" href="https://github.com/arkenzojunior21">GitHub ↗</a></nav>
 </header>
 <main id="utama">
   <section class="shell hero" aria-labelledby="identitas">
     <div class="intro">
       <p class="role"><img src="assets/junior-arkenzo.png" alt="Potret Junior Arkenzo" width="48" height="48"> Fullstack Developer</p>
       <h1 id="identitas">Junior<br><em>Arkenzo.</em></h1>
-      <p class="bio">Saya membangun aplikasi web untuk kebutuhan sehari-hari, dari layanan laundry hingga pengelolaan kas. Keahlian utama saya JavaScript, C++, dan Python.</p>
+      <p class="bio">Saya siswa SMKN 2 Surabaya. Saya bikin aplikasi web dan simulator 3D untuk latihan robotik.</p>
       <a class="cta" href="#proyek">Lihat proyek <span aria-hidden="true">↓</span></a>
     </div>
     <div class="art">
@@ -37,33 +38,88 @@
   <section id="proyek" class="shell section" aria-labelledby="judul-proyek">
     <h2 id="judul-proyek">Proyek pilihan<span>.</span></h2>
     <div class="grid">
-      <article class="card theme-0"><div class="stage"></div>
-        <p class="language">JavaScript</p><h3>Aegis</h3>
-        <p>Halaman pengenalan aplikasi dukungan kesehatan mental untuk keluarga di Surabaya.</p>
-        <a href="https://github.com/arkenzojunior21/aegis-mental-health" aria-label="Lihat kode Aegis">Lihat kode ↗</a>
+      <article class="card theme-0">
+        <div class="stage" data-model="aegis-mental-health"></div>
+        <p class="language">React · JavaScript</p><h3>Aegis</h3>
+        <p>Situs pengenalan layanan kesehatan mental untuk keluarga di Surabaya.</p>
+        <div class="links"><a href="https://aegis-mental-health.vercel.app/" aria-label="Buka Aegis">Buka situs ↗</a>
+          <a href="https://github.com/arkenzojunior21/aegis-mental-health" aria-label="Lihat kode Aegis">Lihat kode ↗</a>
+        </div>
       </article>
-      <article class="card theme-1"><div class="stage"></div>
-        <p class="language">TypeScript</p><h3>JinjaLaundry</h3>
-        <p>Marketplace untuk menemukan toko laundry di Surabaya dan membandingkan layanan serta harga.</p>
-        <a href="https://github.com/arkenzojunior21/JinjaLaundry" aria-label="Lihat kode JinjaLaundry">Lihat kode ↗</a>
+      <article class="card theme-1">
+        <div class="stage" data-model="JinjaLaundry"></div>
+        <p class="language">TypeScript · React · PostgreSQL</p><h3>JinjaLaundry</h3>
+        <p>Pelanggan di Surabaya bisa membandingkan harga laundry, memesan layanan, lalu melacak cucian mereka.</p>
+        <div class="links"><a href="https://www.jinja-laundry-surabaya.my.id/" aria-label="Buka JinjaLaundry">Buka situs ↗</a>
+          <a href="https://github.com/arkenzojunior21/JinjaLaundry" aria-label="Lihat kode JinjaLaundry">Lihat kode ↗</a>
+        </div>
       </article>
-      <article class="card theme-2"><div class="stage"></div>
-        <p class="language">PHP</p><h3>Absensi ELITE</h3>
-        <p>Aplikasi untuk mengelola piket, melihat riwayat kehadiran, dan menyusun rekap absensi.</p>
-        <a href="https://github.com/arkenzojunior21/absensi-elite" aria-label="Lihat kode Absensi ELITE">Lihat kode ↗</a>
+      <article class="card theme-2">
+        <div class="stage" data-model="absensi-elite"></div>
+        <p class="language">PHP · MySQL</p><h3>Absensi ELITE</h3>
+        <p>Anggota ELITE bisa mengecek jadwal piket, mencatat kehadiran, dan melihat rekapnya.</p>
+        <div class="links"><a href="https://absensielite.infinityfreeapp.com/" aria-label="Buka Absensi ELITE">Buka situs ↗</a>
+          <a href="https://github.com/arkenzojunior21/absensi-elite" aria-label="Lihat kode Absensi ELITE">Lihat kode ↗</a>
+        </div>
       </article>
-      <article class="card theme-3"><div class="stage"></div>
-        <p class="language">PHP</p><h3>WebKasELITE</h3>
-        <p>Aplikasi kas untuk mencatat pembayaran anggota dan meninjau laporan keuangan.</p>
-        <a href="https://github.com/arkenzojunior21/WebKasELITE" aria-label="Lihat kode WebKasELITE">Lihat kode ↗</a>
+      <article class="card theme-3">
+        <div class="stage" data-model="MockChat-Studio"></div>
+        <p class="language">JavaScript · Node.js · Sharp</p><h3>MockupChat</h3>
+        <p>Editor untuk membuat contoh percakapan, postingan, dan tampilan panggilan dengan data fiktif.</p>
+        <div class="links">
+          <a href="https://github.com/arkenzojunior21/MockChat-Studio" aria-label="Lihat kode MockupChat">Lihat kode ↗</a>
+        </div>
+      </article>
+      <article class="card theme-4">
+        <div class="stage" data-model="JRCSIM"></div>
+        <p class="language">TypeScript · Three.js · Zustand</p><h3>JRCSIM</h3>
+        <p>Simulator latihan Java Robot Contest XIV. Kamu mengendalikan Transporter dan mengatur waktunya supaya pas dengan gerak Line Follower.</p>
+        <div class="links"><a data-page href="jrcsim.html" aria-label="Cerita JRCSIM">Cerita proyek →</a>
+          <a href="https://github.com/arkenzojunior21/JRCSIM" aria-label="Lihat kode JRCSIM">Lihat kode ↗</a>
+        </div>
       </article>
     </div>
   </section>
-  <section id="keahlian" class="shell skills" aria-labelledby="judul-keahlian">
-    <h2 id="judul-keahlian">Keahlian utama<span>.</span></h2>
-    <ul><li>JavaScript</li><li>C++</li><li>Python</li></ul>
+  <section id="keahlian" class="shell section">
+    <h2>Tech stack<span>.</span></h2>
+    <div class="stack">
+      <div class="stage" data-name="Tombol teknologi" data-model="stack"></div>
+      <div>
+        <p>Pilih teknologi untuk melihat proyek yang memakainya.</p>
+        <div class="choices"><button data-symbol="JS" data-info="Aegis, MockupChat, dan portofolio ini" aria-pressed="true">JavaScript</button>
+          <button data-symbol="TS" data-info="JinjaLaundry dan JRCSIM" aria-pressed="false">TypeScript</button>
+          <button data-symbol="R" data-info="Antarmuka Aegis dan JinjaLaundry" aria-pressed="false">React</button>
+          <button data-symbol="3D" data-info="Simulasi robot JRCSIM dan objek 3D di halaman ini" aria-pressed="false">Three.js</button>
+          <button data-symbol="PHP" data-info="Pencatatan kehadiran di Absensi ELITE" aria-pressed="false">PHP</button>
+          <button data-symbol="N" data-info="Server JinjaLaundry dan editor MockupChat" aria-pressed="false">Node.js</button>
+          <button data-symbol="SQL" data-info="Absensi ELITE dan Aegis" aria-pressed="false">MySQL</button>
+          <button data-symbol="PG" data-info="Data toko dan pesanan JinjaLaundry" aria-pressed="false">PostgreSQL</button></div>
+        <p id="usage" aria-live="polite">Aegis, MockupChat, dan portofolio ini.</p>
+      </div>
+    </div>
+  </section>
+  <section id="tentang" class="shell section split">
+    <img src="assets/junior-arkenzo.png" alt="Junior" width="1122" height="1402" loading="lazy">
+    <div><h2>Tentang saya<span>.</span></h2>
+      <p>Nama lengkap saya <strong>Fransiskus Xaverius Siola Junior</strong>. Panggil saja Junior. Umur saya 17 tahun dan sekarang saya sekolah di SMKN 2 Surabaya.</p>
+      <p>Di sekolah, saya ikut organisasi robotik ELITE (Electronic Inovation Center). Salah satu proyek web yang saya buat untuk ELITE adalah aplikasi absensi piket.</p>
+    </div>
+  </section>
+  <section id="robotik" class="shell section split">
+    <h2>Robotik<span>.</span></h2>
+    <div><h3>Latihan tanpa memasang trek</h3>
+      <p>Di nomor Aquaduct Romana, dua robot harus bergantian membawa benda. Saya bikin JRCSIM supaya bisa latihan mengatur waktu serah terima di layar komputer.</p>
+      <a class="cta" data-page href="jrcsim.html">Lihat cara kerja JRCSIM →</a>
+    </div>
+  </section>
+  <section class="shell section split" id="kode">
+    <h2>Di balik layar<span>.</span></h2>
+    <div>
+      <details><summary>Bagaimana komputer 3D dibuat?</summary><p>Saya menyusun monitor, keyboard, dan disket dari bentuk dasar di Three.js. Saat kamu menekan Bongkar, tiap komponen bergeser ke posisi yang berbeda.</p><a href="https://github.com/arkenzojunior21/Portofolio-repo/blob/main/scene.js">Baca kode 3D ↗</a></details>
+      <details><summary>Kenapa objek berhenti saat digulir?</summary><p>Kelima proyek dan komputer berbagi satu renderer WebGL. Halaman hanya menggambar objek yang masuk layar supaya perangkat tidak perlu memproses semuanya sekaligus.</p></details>
+    </div>
   </section>
 </main>
-<footer class="shell"><span>Junior Arkenzo</span><a href="https://github.com/arkenzojunior21">Proyek lainnya di GitHub ↗</a></footer>
+<footer class="shell"><a href="#utama">Kembali ke atas ↑</a><a href="https://github.com/arkenzojunior21">@arkenzojunior21 ↗</a></footer>
 </body>
 </html>

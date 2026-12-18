@@ -243,11 +243,11 @@ function computer(root) {
   };
 }
 
-function project(root, index) {
+function project(root, name) {
   let active = false,
     value = 0;
   let update;
-  if (index === 1) {
+  if (name === "aegis-mental-health") {
     const heart = group(root);
     const shape = new T.Shape();
     shape.moveTo(0, -1);
@@ -284,7 +284,7 @@ function project(root, index) {
       heart.scale.setScalar(0.89 + 0.055 * Math.sin(t * 5) + v * 0.19);
       halo.rotation.y = 0.36 + v * 1.5;
     };
-  } else if (index === 2) {
+  } else if (name === "JinjaLaundry") {
     box(root, purple, 2.19, 2.61, 1.66, 0.22);
     box(root, cream, 2.14, 2.56, 0.24, 0.13, 0, 0, 0.8);
     box(root, dark, 0.78, 0.26, 0.06, 0.05, -0.46, 0.93, 0.93);
@@ -305,7 +305,7 @@ function project(root, index) {
     update = (t, v) => {
       drum.rotation.z = t * 0.55 + v * Math.PI * 4.5;
     };
-  } else if (index === 3) {
+  } else if (name === "absensi-elite") {
     box(root, blue, 2.42, 2.47, 0.55, 0.18);
     box(root, cream, 2.28, 2.3, 0.17, 0.09, 0, 0, 0.29);
     box(root, pink, 2.31, 0.55, 0.21, 0.09, 0, 0.89, 0.32);
@@ -333,34 +333,56 @@ function project(root, index) {
           i < 4 ? 1 : T.MathUtils.clamp(v * 5 - i + 4, 0, 1),
         ),
       );
-  } else {
-    const pig = group(root, 0, -0.26);
-    ball(pig, pink, 1).scale.set(1.26, 0.96, 1);
-    for (const x of [-1, 1]) {
-      ball(pig, dark, 0.092, x * 0.46, 0.23, 0.92);
-      mesh(
-        pig,
-        new T.ConeGeometry(0.32, 0.63, 8),
-        pink,
-        x * 0.72,
-        0.84,
-        0.25,
-      ).rotation.z = -x * 0.34;
-      for (const z of [-0.46, 0.46])
-        box(pig, purple, 0.33, 0.47, 0.37, 0.1, x * 0.62, -0.83, z);
-    }
-    ball(pig, cream, 0.45, 0, -0.09, 1).scale.set(1.1, 0.7, 0.52);
-    for (const x of [-0.17, 0.17]) ball(pig, dark, 0.074, x, -0.09, 1.22);
-    box(pig, dark, 0.78, 0.07, 0.15, 0.03, 0, 0.94, 0);
-    const coin = group(root, 0, 1.26);
-    mesh(coin, new T.CylinderGeometry(0.38, 0.38, 0.13, 40), gold).rotation.x =
-      Math.PI / 2;
-    ring(coin, cream, 0.29, 0.022, 0, 0, 0.07);
-    box(coin, cream, 0.07, 0.33, 0.04, 0.02, 0, 0, 0.08);
+  } else if (name === "MockChat-Studio") {
+    const bubbles = [
+      group(root, -0.36, 0.52, 0),
+      group(root, 0.38, -0.58, 0.28),
+    ];
+    bubbles.forEach((bubble, i) => {
+      const color = i ? mint : pink;
+      box(bubble, color, 2.28, 1.14, 0.54, 0.24);
+      box(
+        bubble,
+        color,
+        0.4,
+        0.4,
+        0.22,
+        0.07,
+        i ? 0.75 : -0.75,
+        -0.47,
+        0,
+      ).rotation.z = Math.PI / 4;
+      for (const x of [-0.45, 0, 0.45]) ball(bubble, dark, 0.118, x, 0, 0.27);
+    });
     update = (t, v) => {
-      coin.rotation.y = t * 1.5;
-      coin.position.y = 1.26 + 0.08 * Math.sin(t * 2) - v * 1.46;
-      pig.scale.x = 1 + 0.12 * v;
+      bubbles[1].position.y = -0.58 + v * 1.15;
+      bubbles[0].position.y = 0.52 - v * 1.15;
+      bubbles.forEach((b) =>
+        b.children
+          .slice(2)
+          .forEach((dot, i) => (dot.position.y = 0.07 * Math.sin(t * 5 - i))),
+      );
+    };
+  } else {
+    const arm = group(root, 0, 0.1, 0);
+    box(root, purple, 2, 0.78, 1.38, 0.13, 0, -0.25, 0);
+    box(root, cream, 1.68, 0.56, 0.94, 0.12, 0, 0.37, -0.08);
+    box(root, dark, 1.39, 0.39, 0.16, 0.07, 0, 0.41, 0.4);
+    for (const x of [-1, 1]) {
+      ball(root, mint, 0.105, x * 0.4, 0.4, 0.49);
+      for (const z of [-0.53, 0.53]) {
+        const wheel = group(root, x * 1.03, -0.52, z);
+        wheel.rotation.y = Math.PI / 2;
+        ring(wheel, dark, 0.33, 0.146);
+        ball(wheel, gold, 0.235);
+      }
+      box(arm, pink, 0.16, 0.23, 1.16, 0.06, x * 0.53, 0, 1.06);
+      box(arm, gold, 0.45, 0.24, 0.2, 0.04, x * 0.39, 0, 1.6);
+    }
+    update = (t, v) => {
+      arm.rotation.x = -0.22 - v * 0.89;
+      arm.scale.x = 1 - v * 0.44;
+      root.position.y = 0.13 + 0.06 * Math.sin(t * 2);
     };
   }
   return {
@@ -374,6 +396,53 @@ function project(root, index) {
   };
 }
 
+const choices = Array.from(document.querySelectorAll(".choices button"));
+let selected = 0;
+choices.forEach(
+  (button, index) =>
+    (button.onclick = () => {
+      selected = index;
+      choices.forEach((item, i) =>
+        item.setAttribute("aria-pressed", i === selected),
+      );
+      document.querySelector("#usage").textContent = button.dataset.info + ".";
+    }),
+);
+function keyboard(root) {
+  box(root, purple, 5.28, 2.76, 0.36, 0.18, 0, 0, -0.29);
+  const keys = choices.map((button, i) => {
+    const key = group(root, ((i % 4) - 1.5) * 1.24, i < 4 ? 0.62 : -0.62, 0);
+    box(key, [gold, blue, mint, pink][i % 4], 1.12, 1.12, 0.56, 0.14);
+    const { ctx, map } = texture(192, 192);
+    ctx.fillStyle = "#231d45";
+    ctx.font = "bold 75px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(button.dataset.symbol, 96, 121);
+    mesh(
+      key,
+      new T.PlaneGeometry(1, 1),
+      new T.MeshBasicMaterial({ map, transparent: true }),
+      0,
+      0,
+      0.285,
+    );
+    return key;
+  });
+  return {
+    click(hit) {
+      const index = keys.indexOf(hit?.parent);
+      choices[index < 0 ? (selected + 1) % keys.length : index].click();
+    },
+    animate(t, f) {
+      keys.forEach((key, i) => {
+        key.position.z +=
+          ((i === selected ? 0.52 + 0.06 * Math.sin(t * 3) : 0) -
+            key.position.z) *
+          f;
+      });
+    },
+  };
+}
 // Copy only visible views from a single WebGL context.
 function start(renderer) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -397,11 +466,17 @@ function start(renderer) {
       root = group(scene);
     const camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.1, 60);
     camera.position.z = 15;
-    const model = i ? project(root, i) : computer(root);
+    const name = host.dataset.model;
+    const stack = name === "stack";
+    const model = stack
+      ? keyboard(root)
+      : name
+        ? project(root, name)
+        : computer(root);
     scene.add(new T.HemisphereLight(0xfff5ff, 0x8260d9, 1.78));
     add(scene, new T.DirectionalLight(0xffeadb, 2.4), 4, 6, 5);
     add(scene, new T.DirectionalLight(0xc7bdff, 3.4), -4, 3, -3);
-    const home = i ? -0.33 : -0.47;
+    const home = stack ? -0.18 : i ? -0.33 : -0.47;
     root.rotation.set(i ? 0.17 : 0.31, home, 0);
     let yaw = home,
       pitch = i ? 0.17 : 0.31,
@@ -419,7 +494,10 @@ function start(renderer) {
         if (canvas.width !== width || canvas.height !== height) {
           canvas.width = width;
           canvas.height = height;
-          camera.top = Math.max(i ? 2 : 3.25, ((i ? 2 : 3.98) * h) / w);
+          camera.top = Math.max(
+            i ? 2 : 3.25,
+            ((stack ? 3.1 : i ? 2 : 3.98) * h) / w,
+          );
           camera.right = (camera.top * w) / h;
           camera.left = -camera.right;
           camera.bottom = -camera.top;
@@ -550,6 +628,7 @@ function start(renderer) {
     pause.textContent = paused ? "▶" : "Ⅱ";
     schedule();
   }
+  document.querySelector(".choices").addEventListener("click", schedule);
   pause.onclick = () => {
     paused = !paused;
     sync();
