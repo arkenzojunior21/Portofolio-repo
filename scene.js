@@ -1,3 +1,4 @@
+import { arena } from "./arena.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
@@ -396,53 +397,6 @@ function project(root, name) {
   };
 }
 
-const choices = Array.from(document.querySelectorAll(".choices button"));
-let selected = 0;
-choices.forEach(
-  (button, index) =>
-    (button.onclick = () => {
-      selected = index;
-      choices.forEach((item, i) =>
-        item.setAttribute("aria-pressed", i === selected),
-      );
-      document.querySelector("#usage").textContent = button.dataset.info + ".";
-    }),
-);
-function keyboard(root) {
-  box(root, purple, 5.28, 2.76, 0.36, 0.18, 0, 0, -0.29);
-  const keys = choices.map((button, i) => {
-    const key = group(root, ((i % 4) - 1.5) * 1.24, i < 4 ? 0.62 : -0.62, 0);
-    box(key, [gold, blue, mint, pink][i % 4], 1.12, 1.12, 0.56, 0.14);
-    const { ctx, map } = texture(192, 192);
-    ctx.fillStyle = "#231d45";
-    ctx.font = "bold 75px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(button.dataset.symbol, 96, 121);
-    mesh(
-      key,
-      new T.PlaneGeometry(1, 1),
-      new T.MeshBasicMaterial({ map, transparent: true }),
-      0,
-      0,
-      0.285,
-    );
-    return key;
-  });
-  return {
-    click(hit) {
-      const index = keys.indexOf(hit?.parent);
-      choices[index < 0 ? (selected + 1) % keys.length : index].click();
-    },
-    animate(t, f) {
-      keys.forEach((key, i) => {
-        key.position.z +=
-          ((i === selected ? 0.52 + 0.06 * Math.sin(t * 3) : 0) -
-            key.position.z) *
-          f;
-      });
-    },
-  };
-}
 // Copy only visible views from a single WebGL context.
 function start(renderer) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -467,17 +421,17 @@ function start(renderer) {
     const camera = new T.OrthographicCamera(-4, 4, 3, -3, 0.1, 60);
     camera.position.z = 15;
     const name = host.dataset.model;
-    const stack = name === "stack";
-    const model = stack
-      ? keyboard(root)
+    const game = name === "arena";
+    const model = game
+      ? arena(root, canvas, camera, schedule)
       : name
         ? project(root, name)
         : computer(root);
     scene.add(new T.HemisphereLight(0xfff5ff, 0x8260d9, 1.78));
     add(scene, new T.DirectionalLight(0xffeadb, 2.4), 4, 6, 5);
     add(scene, new T.DirectionalLight(0xc7bdff, 3.4), -4, 3, -3);
-    const home = stack ? -0.18 : i ? -0.33 : -0.47;
-    root.rotation.set(i ? 0.17 : 0.31, home, 0);
+    const home = game ? 0 : i ? -0.33 : -0.47;
+    root.rotation.set(game ? 1.03 : i ? 0.17 : 0.31, home, 0);
     let yaw = home,
       pitch = i ? 0.17 : 0.31,
       drag = null,
@@ -495,8 +449,8 @@ function start(renderer) {
           canvas.width = width;
           canvas.height = height;
           camera.top = Math.max(
-            i ? 2 : 3.25,
-            ((stack ? 3.1 : i ? 2 : 3.98) * h) / w,
+            game ? 3.55 : i ? 2 : 3.25,
+            ((game ? 4.9 : i ? 2 : 3.98) * h) / w,
           );
           camera.right = (camera.top * w) / h;
           camera.left = -camera.right;
@@ -505,9 +459,11 @@ function start(renderer) {
         }
         const f = paused ? 1 : 1 - Math.exp(-dt * 9);
 
-        root.rotation.y += (yaw + hover - root.rotation.y) * f;
-        root.rotation.x += (pitch - root.rotation.x) * f;
-        root.position.y = (i ? 0 : 0.24) + Math.sin(time * 1.6 + i) * 0.075;
+        if (!game) {
+          root.rotation.y += (yaw + hover - root.rotation.y) * f;
+          root.rotation.x += (pitch - root.rotation.x) * f;
+          root.position.y = (i ? 0 : 0.24) + Math.sin(time * 1.6 + i) * 0.075;
+        }
         model.animate(time, f);
         const surface = renderer.domElement;
         if (surface.width < width || surface.height < height)
@@ -532,77 +488,80 @@ function start(renderer) {
         );
       },
     };
-    function interact(e) {
-      let hit;
-      if (e) {
-        const rect = canvas.getBoundingClientRect();
-        ray.setFromCamera(
-          {
-            x: (2 * (e.clientX - rect.left)) / rect.width - 1,
-            y: 1 - (2 * (e.clientY - rect.top)) / rect.height,
-          },
-          camera,
-        );
-        hit = ray.intersectObject(root)[0]?.object;
+    if (!game) {
+      function interact(e) {
+        let hit;
+        if (e) {
+          const rect = canvas.getBoundingClientRect();
+          ray.setFromCamera(
+            {
+              x: (2 * (e.clientX - rect.left)) / rect.width - 1,
+              y: 1 - (2 * (e.clientY - rect.top)) / rect.height,
+            },
+            camera,
+          );
+          hit = ray.intersectObject(root)[0]?.object;
+        }
+        model.click(hit);
+        schedule();
       }
-      model.click(hit);
-      schedule();
+      canvas.onpointerdown = (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        drag = { x: e.clientX, y: e.clientY, yaw, pitch };
+        hover = 0;
+      };
+      canvas.onpointermove = (e) => {
+        if (drag) {
+          yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
+          pitch = T.MathUtils.clamp(
+            drag.pitch + (e.clientY - drag.y) * 0.009,
+            -0.8,
+            0.8,
+          );
+        } else if (!paused)
+          hover = (e.offsetX / canvas.clientWidth - 0.5) * 0.4;
+        schedule();
+      };
+      canvas.onpointerleave = () => {
+        hover = 0;
+      };
+      canvas.onpointercancel = () => {
+        drag = null;
+      };
+      canvas.onpointerup = (e) => {
+        if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6)
+          interact(e);
+        drag = null;
+      };
+      canvas.onkeydown = (e) => {
+        switch (e.key) {
+          case "ArrowLeft":
+            yaw -= 0.3;
+            break;
+          case "ArrowRight":
+            yaw += 0.3;
+            break;
+          case "ArrowUp":
+            pitch = Math.max(-0.8, pitch - 0.2);
+            break;
+          case "ArrowDown":
+            pitch = Math.min(0.8, pitch + 0.2);
+            break;
+          case "Home":
+            yaw = home;
+            pitch = i ? 0.17 : 0.31;
+            break;
+          case " ":
+          case "Enter":
+            interact();
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+        schedule();
+      };
     }
-    canvas.onpointerdown = (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      drag = { x: e.clientX, y: e.clientY, yaw, pitch };
-      hover = 0;
-    };
-    canvas.onpointermove = (e) => {
-      if (drag) {
-        yaw = drag.yaw + (e.clientX - drag.x) * 0.012;
-        pitch = T.MathUtils.clamp(
-          drag.pitch + (e.clientY - drag.y) * 0.009,
-          -0.8,
-          0.8,
-        );
-      } else if (!paused) hover = (e.offsetX / canvas.clientWidth - 0.5) * 0.4;
-      schedule();
-    };
-    canvas.onpointerleave = () => {
-      hover = 0;
-    };
-    canvas.onpointercancel = () => {
-      drag = null;
-    };
-    canvas.onpointerup = (e) => {
-      if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6)
-        interact(e);
-      drag = null;
-    };
-    canvas.onkeydown = (e) => {
-      switch (e.key) {
-        case "ArrowLeft":
-          yaw -= 0.3;
-          break;
-        case "ArrowRight":
-          yaw += 0.3;
-          break;
-        case "ArrowUp":
-          pitch = Math.max(-0.8, pitch - 0.2);
-          break;
-        case "ArrowDown":
-          pitch = Math.min(0.8, pitch + 0.2);
-          break;
-        case "Home":
-          yaw = home;
-          pitch = i ? 0.17 : 0.31;
-          break;
-        case " ":
-        case "Enter":
-          interact();
-          break;
-        default:
-          return;
-      }
-      e.preventDefault();
-      schedule();
-    };
     new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting;
       schedule();
@@ -623,12 +582,12 @@ function start(renderer) {
   }
   const pause = document.querySelector("#pause");
   function sync() {
+    document.body.classList.toggle("paused", paused);
     pause.title = paused ? "Putar animasi" : "Jeda animasi";
     pause.setAttribute("aria-label", pause.title);
     pause.textContent = paused ? "▶" : "Ⅱ";
     schedule();
   }
-  document.querySelector(".choices").addEventListener("click", schedule);
   pause.onclick = () => {
     paused = !paused;
     sync();
