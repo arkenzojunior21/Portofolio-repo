@@ -489,6 +489,137 @@ function keyboard(root, schedule) {
   };
 }
 
+function contactPhone(root, schedule) {
+  const phone = group(root);
+  phone.rotation.z = -0.15;
+  box(phone, purple, 2.55, 4.58, 0.88, 0.38);
+  box(phone, pink, 2.49, 4.52, 0.55, 0.265, 0, 0, 0.27);
+  box(phone, dark, 2.19, 1.69, 0.16, 0.08, 0, 0.85, 0.55);
+  box(phone, dark, 0.72, 0.11, 0.04, 0.02, 0, 1.97, 0.55);
+  ball(phone, mint, 0.071, 0.57, 1.97, 0.55);
+  box(phone, purple, 0.31, 0.96, 0.34, 0.15, -0.82, 2.46, 0);
+  box(phone, gold, 0.34, 0.25, 0.37, 0.112, -0.82, 2.87, 0);
+  box(phone, dark, 1.95, 2.41, 0.06, 0.03, 0, -0.46, -0.445);
+  box(phone, purple, 1.89, 2.35, 0.07, 0.035, 0, -0.46, -0.47);
+  for (let j = 0; j < 4; j++)
+    box(phone, dark, 0.69, 0.075, 0.05, 0.02, 0, 1.36 - j * 0.16, -0.445);
+  const links = [...document.querySelectorAll(".channels a:not([data-page])")];
+  const { ctx, map } = texture(768, 512);
+  mesh(
+    phone,
+    new T.PlaneGeometry(2.02, 1.42),
+    new T.MeshBasicMaterial({ map }),
+    0,
+    0.85,
+    0.64,
+  );
+  let current = 0,
+    pressed = null;
+  function show(index) {
+    current = index;
+    const link = links[index];
+    const accent = index ? "#76ffe1" : "#ff9bcf";
+    ctx.fillStyle = "#151532";
+    ctx.fillRect(0, 0, 768, 512);
+    ctx.fillStyle = accent;
+    for (let i = 0; i < 4; i++)
+      ctx.fillRect(42 + 22 * i, 73 - 12 * i, 15, 15 + i * 12);
+    ctx.fillRect(635, 43, 80, 36);
+    ctx.fillRect(716, 52, 9, 18);
+    ctx.textAlign = "center";
+    ctx.font = "bold 76px sans-serif";
+    ctx.fillText(link.querySelector("small").textContent, 384, 224);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 68px monospace";
+    ctx.fillText(link.childNodes[1].textContent.trim(), 384, 340, 710);
+    for (let i = 0; i < 2; i++) {
+      ctx.fillStyle = i === index ? accent : "#585579";
+      ctx.fillRect(315 + 79 * i, 435, 60, 13);
+    }
+    map.needsUpdate = true;
+    links.forEach((el, i) => el.classList.toggle("preview", i === index));
+    schedule();
+  }
+  links.forEach((link, i) => {
+    link.onpointerenter = link.onfocus = () => show(i);
+  });
+  document.querySelector("#change-contact").onclick = () => show(1 - current);
+  show(0);
+  const keys = [];
+  for (let i = 0; i < 12; i++) {
+    const key = group(
+      phone,
+      ((i % 3) - 1) * 0.69,
+      -0.32 - Math.floor(i / 3) * 0.47,
+      0.6,
+    );
+    keys.push(key);
+    box(key, i === 9 ? mint : i === 11 ? gold : cream, 0.57, 0.36, 0.21, 0.1);
+    const label = texture(96, 64);
+    label.ctx.fillStyle = "#302458";
+    label.ctx.textAlign = "center";
+    label.ctx.font = "bold 54px monospace";
+    label.ctx.fillText("123456789*0#"[i], 48, 51);
+    mesh(
+      key,
+      new T.PlaneGeometry(0.41, 0.28),
+      new T.MeshBasicMaterial({ map: label.map, transparent: true }),
+      0,
+      0,
+      0.11,
+    );
+  }
+  const chat = group(root, 2.02, 0.92, 0.36);
+  chat.rotation.z = 0.2;
+  box(chat, mint, 1.48, 1.02, 0.41, 0.2);
+  box(chat, mint, 0.41, 0.4, 0.21, 0.09, -0.34, -0.43, 0).rotation.z = 0.74;
+  const dots = [-0.36, 0, 0.36].map((x) => ball(chat, dark, 0.105, x, 0, 0.2));
+  const mail = group(root, -2.02, -0.77, 0.66);
+  mail.rotation.z = -0.24;
+  box(mail, gold, 1.38, 0.96, 0.35, 0.16);
+  for (const sign of [-1, 1])
+    box(
+      mail,
+      cream,
+      0.8,
+      0.102,
+      0.084,
+      0.04,
+      sign * 0.31,
+      0.12,
+      0.19,
+    ).rotation.z = sign * 0.66;
+  const stars = [
+    [-2.35, 1.13],
+    [2.13, -1.06],
+    [-1.82, 1.67],
+    [1.6, -1.85],
+  ].map(([x, y], i) => {
+    const star = group(root, x, y, 0);
+    for (let j = 0; j < 2; j++)
+      mesh(
+        star,
+        new T.OctahedronGeometry(i < 2 ? 0.22 : 0.12),
+        i % 2 ? pink : gold,
+      ).scale.set(j ? 1 : 0.27, j ? 0.27 : 1, 0.4);
+    return star;
+  });
+  return {
+    click(hit) {
+      pressed = keys.find((k) => hit?.parent === k);
+      if (pressed) pressed.position.z = 0.49;
+      show(hit?.parent === chat ? 0 : hit?.parent === mail ? 1 : 1 - current);
+    },
+    animate(t, f) {
+      keys.forEach((k) => (k.position.z += (0.6 - k.position.z) * f));
+      chat.position.y = 0.92 + 0.12 * Math.sin(t * 2);
+      mail.position.y = -0.77 + 0.13 * Math.cos(t * 2);
+      dots.forEach((d, i) => (d.position.y = 0.08 * Math.sin(t * 5 - i)));
+      stars.forEach((s) => (s.rotation.z = t * 0.68));
+    },
+  };
+}
+
 // Copy only visible views from a single WebGL context.
 function start(renderer) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -515,17 +646,21 @@ function start(renderer) {
     const name = host.dataset.model;
     const game = name === "arena";
     const stack = name === "keyboard";
-    const model = stack
-      ? keyboard(root, schedule)
-      : game
-        ? arena(root, canvas, camera, schedule)
-        : name
-          ? project(root, name)
-          : computer(root);
+    const model =
+      name === "phone"
+        ? contactPhone(root, schedule)
+        : stack
+          ? keyboard(root, schedule)
+          : game
+            ? arena(root, canvas, camera, schedule)
+            : name
+              ? project(root, name)
+              : computer(root);
     scene.add(new T.HemisphereLight(0xfff5ff, 0x8260d9, 1.78));
     add(scene, new T.DirectionalLight(0xffeadb, 2.4), 4, 6, 5);
     add(scene, new T.DirectionalLight(0xc7bdff, 3.4), -4, 3, -3);
-    const home = game ? 0 : stack ? -0.12 : i ? -0.33 : -0.47;
+    const home =
+      name === "phone" ? -0.27 : game ? 0 : stack ? -0.12 : i ? -0.33 : -0.47;
     root.rotation.set(game ? 1.03 : i ? 0.17 : 0.31, home, 0);
     let yaw = home,
       pitch = i ? 0.17 : 0.31,
@@ -545,7 +680,17 @@ function start(renderer) {
           canvas.height = height;
           camera.top = Math.max(
             game ? 3.55 : stack ? 2.32 : i ? 2 : 3.25,
-            ((game ? 4.9 : stack ? 3.28 : i ? 2 : 3.98) * h) / w,
+            ((name === "phone"
+              ? 3.38
+              : game
+                ? 4.9
+                : stack
+                  ? 3.28
+                  : i
+                    ? 2
+                    : 3.98) *
+              h) /
+              w,
           );
           camera.right = (camera.top * w) / h;
           camera.left = -camera.right;
