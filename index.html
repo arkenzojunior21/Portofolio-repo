@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211f49">
-  <meta name="description" content="Portofolio Junior Arkenzo, Fullstack Developer. Proyek web dan simulator robotik dari siswa SMKN 2 Surabaya.">
-  <title>Junior Arkenzo — Fullstack Developer</title>
+  <meta name="description" content="Portofolio Junior Arkenzo, Full-stack Developer. Aplikasi web, perangkat lunak, dan simulator robotik 3D.">
+  <title>Junior Arkenzo — Full-stack Developer</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="assets/scene.min.js"></script>
   <script defer src="navigation.js"></script>
@@ -23,15 +23,17 @@
     <a href="#kode"><span class="wide">Di balik layar</span><span class="short">Kode</span></a>
     <a href="#kontak">Kontak</a>
   </nav>
+  <div class="progress" aria-hidden="true"></div>
   <a class="github" href="https://github.com/arkenzojunior21">GitHub ↗</a>
 </header>
 <main id="utama">
   <section class="shell hero" aria-labelledby="identitas">
     <div class="intro">
-      <p class="role"><img src="assets/junior-arkenzo.png" alt="Potret Junior Arkenzo" width="48" height="48"> Fullstack Developer</p>
+      <p class="role"><img src="assets/junior-arkenzo.png" alt="Potret Junior Arkenzo" width="48" height="48"> Full-stack Developer</p>
       <h1 id="identitas">Junior<br><em>Arkenzo.</em></h1>
-      <p class="bio">Saya siswa SMKN 2 Surabaya. Saya bikin aplikasi web dan simulator 3D untuk latihan robotik.</p>
+      <p class="bio">Saya full-stack developer dari Surabaya. Saya membuat aplikasi web, editor percakapan, dan simulator robotik 3D.</p>
       <a class="cta" href="#proyek">Lihat proyek <span aria-hidden="true">↓</span></a>
+      <a class="hello" href="#kontak">Hubungi saya ↗</a>
     </div>
     <div class="art">
       <img class="fallback" src="assets/junior-arkenzo.png" alt="">
@@ -44,7 +46,13 @@
     </div>
   </section>
   <section id="proyek" class="shell section" aria-labelledby="judul-proyek">
-    <h2 id="judul-proyek">Proyek pilihan<span>.</span></h2>
+    <div class="project-heading">
+      <h2 id="judul-proyek">Proyek pilihan<span>.</span></h2>
+      <div class="views" role="group" aria-label="Tampilan proyek">
+        <button aria-pressed="true">Galeri</button>
+        <button aria-pressed="false">Daftar</button>
+      </div>
+    </div>
     <div class="grid">
       <article class="card theme-0">
         <div class="stage" data-model="aegis-mental-health"></div>
@@ -58,7 +66,7 @@
         <div class="stage" data-model="JinjaLaundry"></div>
         <p class="language">TypeScript · React · PostgreSQL</p><h3>JinjaLaundry</h3>
         <p>Pelanggan di Surabaya bisa membandingkan harga laundry, memesan layanan, lalu melacak cucian mereka.</p>
-        <div class="links"><a href="https://www.jinja-laundry-surabaya.my.id/" aria-label="Buka JinjaLaundry">Buka situs ↗</a>
+        <div class="links"><a href="#kode">Studi kasus ↓</a><a href="https://www.jinja-laundry-surabaya.my.id/" aria-label="Buka JinjaLaundry">Buka situs ↗</a>
           <a href="https://github.com/arkenzojunior21/JinjaLaundry" aria-label="Lihat kode JinjaLaundry">Lihat kode ↗</a>
         </div>
       </article>
@@ -123,6 +131,7 @@
     <div><h2>Tentang saya<span>.</span></h2>
       <p>Nama lengkap saya <strong>Fransiskus Xaverius Siola Junior</strong>. Panggil saja Junior. Umur saya 17 tahun dan sekarang saya sekolah di SMKN 2 Surabaya.</p>
       <p>Di sekolah, saya ikut organisasi robotik ELITE (Electronic Inovation Center). Salah satu proyek web yang saya buat untuk ELITE adalah aplikasi absensi piket.</p>
+      <button id="resume">Cetak / simpan CV</button>
       <a href="https://www.instagram.com/xaveriusjunior21/">Instagram ↗</a>
     </div>
   </section>
@@ -151,11 +160,44 @@
       </div>
     </div>
   </section>
-  <section class="shell section split" id="kode">
-    <h2>Di balik layar<span>.</span></h2>
+  <section class="shell section" id="kode" aria-labelledby="case-title">
+    <p class="language">Studi kasus · JinjaLaundry</p>
+    <h2 id="case-title">Di balik satu pesanan<span>.</span></h2>
+    <div class="walkthrough">
+      <div class="exhibit">
+        <div class="stage" data-model="pipeline" data-name="Alur pesanan JinjaLaundry"></div>
+        <div class="steps" aria-label="Tahap pesanan">
+          <a href="#client">01 Tampilan</a><a href="#server">02 API</a><a href="#storage">03 Data</a>
+        </div>
+      </div>
+      <div class="chapters">
+        <article id="client">
+          <p class="language">01 / React · TypeScript</p>
+          <h3>Pelanggan memilih layanan</h3>
+          <p>Di JinjaLaundry, pelanggan bisa membandingkan toko di Surabaya. Saat mereka memilih layanan dan jumlah cucian, aplikasi menampilkan perkiraan biaya.</p>
+          <p>Misalnya, 3 kg cucian dengan tarif Rp8.000 per kg. Pelanggan menyetujui total Rp24.000.</p>
+        </article>
+        <article id="server">
+          <p class="language">02 / Node.js · Fastify</p>
+          <h3>Bagaimana kalau harga berubah?</h3>
+          <p>Server menghitung ulang biaya dari katalog toko. Jika hasilnya berbeda dari total yang disetujui, aplikasi meminta pelanggan memeriksa harga terbaru.</p>
+          <button id="price" aria-pressed="false">Simulasikan kenaikan tarif</button>
+          <output id="result" aria-live="polite">Rp8.000 × 3 kg = Rp24.000. Total cocok.</output>
+        </article>
+        <article id="storage">
+          <p class="language">03 / PostgreSQL</p>
+          <h3>Kapan pesanan disimpan?</h3>
+          <p id="outcome">Setelah pemeriksaan berhasil, server menyimpan pesanan beserta ID toko dan pelanggan. Untuk pesanan tanpa penjemputan, status awalnya “Menunggu konfirmasi”.</p>
+          <a href="https://github.com/arkenzojunior21/JinjaLaundry/blob/HEAD/backend/api.mjs">Baca kode API ↗</a>
+        </article>
+      </div>
+    </div>
+    <div class="split notes">
+    <h3>Tentang portofolio ini</h3>
     <div>
       <details><summary>Bagaimana komputer 3D dibuat?</summary><p>Saya menyusun monitor, keyboard, dan disket dari bentuk dasar di Three.js. Saat kamu menekan Bongkar, tiap komponen bergeser ke posisi yang berbeda.</p><a href="https://github.com/arkenzojunior21/Portofolio-repo/blob/main/scene.js">Baca kode 3D ↗</a></details>
-      <details><summary>Kenapa objek berhenti saat digulir?</summary><p>Kelima proyek, arena robot, dan komputer berbagi satu renderer WebGL. Halaman hanya menggambar objek yang masuk layar supaya perangkat tidak perlu memproses semuanya sekaligus.</p></details>
+      <details><summary>Kenapa objek berhenti saat digulir?</summary><p>Semua model 3D di halaman ini berbagi satu renderer WebGL. Halaman hanya menggambar objek yang masuk layar supaya perangkat tidak perlu memproses semuanya sekaligus.</p></details>
+    </div>
     </div>
   </section>
   <section id="kontak" class="shell contact" aria-labelledby="contact-title">
@@ -182,6 +224,17 @@
         <span aria-hidden="true">↗</span>
       </a>
     </div>
+  </section>
+  <section class="cv">
+    <h1>Fransiskus Xaverius Siola Junior</h1>
+    <p>Full-stack Developer · Surabaya · Junior Arkenzo</p>
+    <p>xaveriusjunior21@gmail.com · 085319120440 · github.com/arkenzojunior21</p>
+    <h2>Profil</h2>
+    <p>Saya mengembangkan aplikasi web dan simulator robotik 3D. Saya bersekolah di SMKN 2 Surabaya dan mengikuti organisasi robotik ELITE (Electronic Inovation Center).</p>
+    <h2>Teknologi</h2>
+    <p>JavaScript, TypeScript, React, Three.js, Node.js, Fastify, PHP, PostgreSQL, MySQL</p>
+    <h2>Proyek pilihan</h2>
+    <div id="cv-work"></div>
   </section>
 </main>
 <footer class="shell"><a href="#utama">Kembali ke atas ↑</a><a href="https://github.com/arkenzojunior21">@arkenzojunior21 ↗</a></footer>

@@ -28,20 +28,26 @@ const header = document.querySelector(".site-header");
 
 const menu = [...header.querySelectorAll('a[href^="#"]')];
 if (menu.length) {
-  const sections = menu.map(link => document.querySelector(link.hash));
+  const sections = menu.map((link) => document.querySelector(link.hash));
   let active;
   function trackSection() {
-    const line = header.offsetHeight + Math.min(120, innerHeight * .16);
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-    const index = atEnd ? menu.length - 1 :
-      Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= line));
+    const line = header.offsetHeight + Math.min(120, innerHeight * 0.16);
+    const atEnd =
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = atEnd
+      ? menu.length - 1
+      : Math.max(
+          0,
+          sections.findLastIndex(
+            (section) => section.getBoundingClientRect().top <= line,
+          ),
+        );
     if (active === menu[index]) return;
     active?.removeAttribute("aria-current");
     active = menu[index];
     active.setAttribute("aria-current", "location");
-
   }
-  addEventListener("scroll", trackSection, {passive:true});
+  addEventListener("scroll", trackSection, { passive: true });
   addEventListener("resize", trackSection);
   addEventListener("pageshow", trackSection);
   new ResizeObserver(trackSection).observe(document.body);
@@ -121,7 +127,7 @@ if (logos.length) {
   emblem.onpointermove = (event) => {
     if (startX === undefined || motion.matches) return;
     const angle = Math.max(-55, Math.min(55, event.clientX - startX));
-    emblem.style.transform = 'perspective(540px) rotateY(' + angle + 'deg)';
+    emblem.style.transform = "perspective(540px) rotateY(" + angle + "deg)";
   };
   emblem.onpointercancel = () => {
     startX = undefined;
@@ -142,3 +148,117 @@ if (logos.length) {
   };
   show(2);
 }
+
+function portfolio() {
+  const $ = (selector) => document.querySelector(selector);
+  const cards = [...document.querySelectorAll(".card")];
+  const views = [...document.querySelectorAll(".views button")];
+  const paused = () =>
+    motion.matches || document.body.classList.contains("paused");
+  const cv = $("#cv-work");
+  for (const card of cards) {
+    const heading = document.createElement("h3");
+    heading.textContent =
+      card.querySelector("h3").textContent +
+      " · " +
+      card.querySelector(".language").textContent;
+    const source = card.querySelector(".links a:last-child").cloneNode(true);
+    source.textContent = source.href;
+    cv.append(
+      heading,
+      card.querySelector("p:not(.language)").cloneNode(true),
+      source,
+    );
+  }
+  $("#resume").onclick = () => window.print();
+  views.forEach(
+    (button, i) =>
+      (button.onclick = () => {
+        const before = cards.map((card) => card.getBoundingClientRect());
+        $(".grid").classList.toggle("list", i === 1);
+        views.forEach((item, j) => item.setAttribute("aria-pressed", j === i));
+        if (paused()) return;
+        cards.forEach((card, j) => {
+          const rect = card.getBoundingClientRect();
+          const dx = before[j].left - rect.left,
+            dy = before[j].top - rect.top;
+          card.animate(
+            [
+              { transform: "translate(" + dx + "px," + dy + "px) scale(.92)" },
+              { transform: "none" },
+            ],
+            { duration: 440, easing: "cubic-bezier(.2,.75,.28,1)" },
+          );
+        });
+      }),
+  );
+
+  const price = $("#price"),
+    outcome = $("#outcome"),
+    result = $("#result");
+  const original = [price.textContent, result.textContent, outcome.textContent];
+  price.onclick = () => {
+    const changed = price.getAttribute("aria-pressed") !== "true";
+    price.setAttribute("aria-pressed", changed);
+    price.textContent = changed ? "Kembalikan tarif awal" : original[0];
+    result.textContent = changed
+      ? "Rp9.000 × 3 kg = Rp27.000. Harga berubah, server mengembalikan HTTP 409."
+      : original[1];
+    outcome.textContent = changed
+      ? "Pesanan belum tersimpan. Pelanggan perlu memeriksa total baru Rp27.000 sebelum melanjutkan."
+      : original[2];
+    document.dispatchEvent(new CustomEvent("quote", { detail: changed }));
+  };
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        if (!paused()) target.classList.add("pop");
+      }
+    },
+    { rootMargin: "0px 0px -4% 0px" },
+  );
+  document
+    .querySelectorAll(
+      "main h2,.card,.stack,.split > *, .playground,.chapters article,.channels a,.handset",
+    )
+    .forEach((el) => observer.observe(el));
+
+  const steps = [...document.querySelectorAll(".steps a")];
+  const chapters = [...document.querySelectorAll(".chapters article")];
+  const progress = $(".progress"),
+    hero = $(".hero");
+  let selected = -1;
+  function update() {
+    const percent =
+      scrollY /
+      Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    progress.style.transform = "scaleX(" + Math.min(1, percent) + ")";
+    const top = hero.getBoundingClientRect().top;
+    const travel = Math.max(0, Math.min(1, -top / hero.offsetHeight));
+    hero.style.setProperty("--travel", paused() ? 0 : travel);
+    const line = innerHeight * (innerWidth <= 760 ? 0.68 : 0.55);
+    const stage = Math.max(
+      0,
+      chapters.findLastIndex((c) => c.getBoundingClientRect().top <= line),
+    );
+    if (selected !== stage) {
+      selected = stage;
+      steps.forEach((el, i) =>
+        i === stage
+          ? el.setAttribute("aria-current", "step")
+          : el.removeAttribute("aria-current"),
+      );
+      chapters.forEach((el, i) => el.classList.toggle("current", i === stage));
+      document.dispatchEvent(new CustomEvent("order-stage", { detail: stage }));
+    }
+  }
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  addEventListener("pageshow", update);
+  new ResizeObserver(update).observe(document.body);
+  update();
+}
+if (document.querySelector(".walkthrough")) portfolio();

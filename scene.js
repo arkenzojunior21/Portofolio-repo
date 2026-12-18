@@ -44,7 +44,54 @@ function texture(w, h) {
   map.colorSpace = T.SRGBColorSpace;
   return { ctx: canvas.getContext("2d"), map };
 }
+// One draw call for the animated trails behind the computer.
+function particleTrails(parent) {
+  const geometry = new T.BufferGeometry();
+  const seeds = [];
+  for (let i = 0; i < 360; i++) {
+    seeds.push(i / 360, (i * 0.618034) % 1, (i * 0.414214) % 1);
+  }
+  geometry.setAttribute("position", new T.Float32BufferAttribute(seeds, 3));
+  const uniforms = { clock: { value: 0 }, spread: { value: 0 } };
+  const material = new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    uniforms,
+    vertexShader: `
+      uniform float clock;
+      uniform float spread;
+      varying vec3 tint;
+      void main(){
+        float phase = position.x * 6.283185 + clock * .22;
+        float radius = 2.45 + .92 * position.z;
+        float lift = sin(phase*2. + clock*.45) * .27;
+        vec3 p = vec3(radius*cos(phase), radius*.68*sin(phase)+lift, position.y-2.);
+        p.xy += (position.y-.5) * (.35+spread*1.25);
+        p.xy *= 1. + .14*spread;
+        float pulse = .5+.5*sin(clock*2.+position.z*31.);
+        tint = mix(vec3(.45,1.,.94),vec3(1.,.52,.82),position.y)*(.32+.6*pulse);
+        gl_PointSize = 1.4 + 2.8 * position.z + pulse;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.);
+      }`,
+    fragmentShader: `
+      varying vec3 tint;
+      void main(){
+        float d = length(gl_PointCoord - .5);
+        gl_FragColor = vec4(tint, .86*(1.-smoothstep(.04,.5,d)));
+      }`,
+  });
+  const points = new T.Points(geometry, material);
+  points.frustumCulled = false;
+  parent.add(points);
+  return (t, spread) => {
+    uniforms.clock.value = t;
+    uniforms.spread.value = spread;
+  };
+}
+
 function computer(root) {
+  const trails = particleTrails(root);
   const monitor = group(root, 0, 0.52, 0);
   box(monitor, purple, 3.32, 2.65, 1.88, 0.28, 0, 0, -0.25);
   box(monitor, pink, 3.43, 2.76, 0.94, 0.27, 0, 0, 0.62);
@@ -224,7 +271,8 @@ function computer(root) {
         explode.click();
       else change();
     },
-    animate(t, f) {
+    animate(t, f, travel) {
+      trails(t, amount + travel);
       amount += (Number(open) - amount) * f;
       monitor.position.y = 0.52 + amount * 0.57;
       display.position.z = 1.26 + amount * 1.08;
@@ -532,7 +580,9 @@ function contactPhone(root, schedule) {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 68px monospace";
     const lines = link.querySelector("strong").textContent.split(/(?=@)/);
-    lines.forEach((line, i) => ctx.fillText(line, 384, lines.length > 1 ? 313 + i * 70 : 340, 710));
+    lines.forEach((line, i) =>
+      ctx.fillText(line, 384, lines.length > 1 ? 313 + i * 70 : 340, 710),
+    );
     for (let i = 0; i < links.length; i++) {
       ctx.fillStyle = i === index ? accent : "#585579";
       ctx.fillRect(275 + 79 * i, 435, 60, 13);
@@ -544,7 +594,8 @@ function contactPhone(root, schedule) {
   links.forEach((link, i) => {
     link.onpointerenter = link.onfocus = () => show(i);
   });
-  document.querySelector("#change-contact").onclick = () => show((current + 1) % links.length);
+  document.querySelector("#change-contact").onclick = () =>
+    show((current + 1) % links.length);
   show(0);
   const keys = [];
   for (let i = 0; i < 12; i++) {
@@ -609,7 +660,13 @@ function contactPhone(root, schedule) {
     click(hit) {
       pressed = keys.find((k) => hit?.parent === k);
       if (pressed) pressed.position.z = 0.49;
-      show(hit?.parent === chat ? 0 : hit?.parent === mail ? 1 : (current + 1) % links.length);
+      show(
+        hit?.parent === chat
+          ? 0
+          : hit?.parent === mail
+            ? 1
+            : (current + 1) % links.length,
+      );
     },
     animate(t, f) {
       keys.forEach((k) => (k.position.z += (0.6 - k.position.z) * f));
@@ -617,6 +674,142 @@ function contactPhone(root, schedule) {
       mail.position.y = -0.77 + 0.13 * Math.cos(t * 2);
       dots.forEach((d, i) => (d.position.y = 0.08 * Math.sin(t * 5 - i)));
       stars.forEach((s) => (s.rotation.z = t * 0.68));
+    },
+  };
+}
+
+function orderModel(root, schedule) {
+  const items = [group(root), group(root), group(root)];
+  const [browser, api, db] = items;
+  const colors = [pink, mint, gold];
+  let stage = 0,
+    changed = false,
+    turn = 0;
+  const track = ring(root, purple, 2.32, 0.025, 0, -0.64, 0);
+  track.rotation.x = Math.PI / 2;
+  const packets = Array.from({ length: 12 }, (_, i) =>
+    mesh(
+      root,
+      new T.OctahedronGeometry(i % 3 === 0 ? 0.115 : 0.055),
+      colors[i % 3],
+    ),
+  );
+  for (const [i, item] of items.entries()) {
+    const base = mesh(
+      item,
+      new T.CylinderGeometry(1.27, 1.33, 0.21, 48),
+      purple,
+      0,
+      -1,
+      0,
+    );
+    ring(base, colors[i], 1.26, 0.047, 0, 0.11, 0).rotation.x = Math.PI / 2;
+  }
+  box(browser, pink, 2.62, 1.98, 0.33, 0.15, 0, 0.28, 0);
+  box(browser, dark, 2.39, 1.51, 0.09, 0.045, 0, 0.16, 0.17);
+  for (let i = 0; i < 3; i++)
+    ball(browser, colors[i], 0.061, -1 + i * 0.19, 1.07, 0.17);
+  const screen = texture(640, 360);
+  mesh(
+    browser,
+    new T.PlaneGeometry(2.28, 1.34),
+    new T.MeshBasicMaterial({ map: screen.map }),
+    0,
+    0.16,
+    0.222,
+  );
+  screen.ctx.fillStyle = "#191638";
+  screen.ctx.fillRect(0, 0, 640, 360);
+  screen.ctx.fillStyle = "#ffacd8";
+  screen.ctx.font = "bold 50px sans-serif";
+  screen.ctx.fillText("Cuci & lipat", 36, 76);
+  screen.ctx.fillStyle = "white";
+  screen.ctx.font = "42px monospace";
+  screen.ctx.fillText("3 kg  ×  Rp8.000", 36, 163);
+  screen.ctx.fillStyle = "#76ffdf";
+  screen.ctx.font = "bold 82px monospace";
+  screen.ctx.fillText("Rp24.000", 36, 300);
+  const lights = [];
+  for (let i = 0; i < 3; i++) {
+    const rack = group(api, 0, -0.55 + i * 0.66, 0);
+    box(rack, i === 1 ? purple : cream, 2.35, 0.58, 1.27, 0.13);
+    box(rack, dark, 2.13, 0.38, 0.09, 0.045, 0, 0, 0.63);
+    for (let k = 0; k < 5; k++)
+      box(rack, blue, 0.078, 0.18, 0.03, 0.014, -0.85 + k * 0.15, 0, 0.69);
+    lights.push(ball(rack, mint, 0.1, 0.77, 0, 0.68));
+    ball(rack, gold, 0.07, 0.46, 0, 0.68);
+    const layer = group(db, 0, -0.54 + i * 0.66, 0);
+    mesh(
+      layer,
+      new T.CylinderGeometry(1.02, 1.02, 0.48, 48),
+      i === 1 ? blue : purple,
+    );
+    for (const side of [-1, 1])
+      ring(layer, cream, 1.01, 0.046, 0, side * 0.22, 0).rotation.x =
+        Math.PI / 2;
+    ball(layer, gold, 0.088, 0, 0, 1.02);
+  }
+  const badge = group(db, 0.82, 0.73, 0.86);
+  ball(badge, mint, 0.42).scale.z = 0.4;
+  const strokes = [-0.13, 0.1].map((x, i) =>
+    box(
+      badge,
+      dark,
+      0.085,
+      i ? 0.45 : 0.24,
+      0.07,
+      0.03,
+      x,
+      i ? 0 : -0.065,
+      0.17,
+    ),
+  );
+  function quote(event) {
+    changed = event?.detail || false;
+    badge.children[0].material = materials.get(changed ? pink : mint);
+    strokes.forEach((bar, i) => {
+      bar.position.x = changed ? 0 : i ? 0.1 : -0.13;
+      bar.position.y = changed || i ? 0 : -0.065;
+      bar.scale.y = changed && !i ? 1.8 : 1;
+      bar.rotation.z = i ? -0.72 : 0.78;
+    });
+    lights.forEach((l) => (l.material = materials.get(changed ? pink : mint)));
+    schedule();
+  }
+  quote();
+  document.addEventListener("quote", quote);
+  document.addEventListener("order-stage", (e) => {
+    stage = e.detail;
+    schedule();
+  });
+  return {
+    click(hit) {
+      const index = items.findIndex((item) => item.getObjectById(hit?.id));
+      document
+        .querySelectorAll(".steps a")
+        [index >= 0 && index !== stage ? index : (stage + 1) % 3].click();
+    },
+    animate(t, f) {
+      turn += (stage - turn) * f;
+      items.forEach((item, i) => {
+        const a = ((i - turn) * Math.PI * 2) / 3;
+        const depth = (Math.cos(a) + 0.5) / 1.5;
+        item.position.set(
+          Math.sin(a) * 2.34,
+          0.33 - depth * 0.48 + 0.065 * Math.sin(t * 2 + i),
+          Math.cos(a) * 1.78,
+        );
+        item.scale.setScalar(0.47 + 0.56 * depth);
+        item.rotation.y = -0.23 + 0.14 * Math.sin(t + i);
+      });
+      packets.forEach((node, i) => {
+        const a = t * 0.75 + (i * Math.PI) / 6;
+        node.position.set(2.32 * Math.sin(a), -0.64, 2.32 * Math.cos(a));
+        node.rotation.y = a;
+      });
+      lights.forEach((l, i) =>
+        l.scale.setScalar(0.77 + 0.22 * Math.sin(t * 6 + i)),
+      );
     },
   };
 }
@@ -647,8 +840,10 @@ function start(renderer) {
     const name = host.dataset.model;
     const game = name === "arena";
     const stack = name === "keyboard";
-    const model =
-      name === "phone"
+    const pipeline = name === "pipeline";
+    const model = pipeline
+      ? orderModel(root, schedule)
+      : name === "phone"
         ? contactPhone(root, schedule)
         : stack
           ? keyboard(root, schedule)
@@ -660,8 +855,17 @@ function start(renderer) {
     scene.add(new T.HemisphereLight(0xfff5ff, 0x8260d9, 1.78));
     add(scene, new T.DirectionalLight(0xffeadb, 2.4), 4, 6, 5);
     add(scene, new T.DirectionalLight(0xc7bdff, 3.4), -4, 3, -3);
-    const home =
-      name === "phone" ? -0.27 : game ? 0 : stack ? -0.12 : i ? -0.33 : -0.47;
+    const home = pipeline
+      ? 0
+      : name === "phone"
+        ? -0.27
+        : game
+          ? 0
+          : stack
+            ? -0.12
+            : i
+              ? -0.33
+              : -0.47;
     root.rotation.set(game ? 1.03 : i ? 0.17 : 0.31, home, 0);
     let yaw = home,
       pitch = i ? 0.17 : 0.31,
@@ -680,16 +884,18 @@ function start(renderer) {
           canvas.width = width;
           canvas.height = height;
           camera.top = Math.max(
-            game ? 3.55 : stack ? 2.32 : i ? 2 : 3.25,
-            ((name === "phone"
-              ? 3.38
-              : game
-                ? 4.9
-                : stack
-                  ? 3.28
-                  : i
-                    ? 2
-                    : 3.98) *
+            pipeline ? 2.52 : game ? 3.55 : stack ? 2.32 : i ? 2 : 3.25,
+            ((pipeline
+              ? 3.18
+              : name === "phone"
+                ? 3.38
+                : game
+                  ? 4.9
+                  : stack
+                    ? 3.28
+                    : i
+                      ? 2
+                      : 3.98) *
               h) /
               w,
           );
@@ -700,12 +906,26 @@ function start(renderer) {
         }
         const f = paused ? 1 : 1 - Math.exp(-dt * 9);
 
+        let travel = 0;
         if (!game) {
-          root.rotation.y += (yaw + hover - root.rotation.y) * f;
+          travel =
+            !paused && !name
+              ? Math.max(0, Math.min(1, -host.getBoundingClientRect().top / h))
+              : 0;
+          const entry =
+            !paused && name && !pipeline
+              ? Math.max(
+                  0,
+                  (host.getBoundingClientRect().top - innerHeight + h) / h,
+                )
+              : 0;
+          root.rotation.y +=
+            (yaw + hover + travel * 1.38 - entry * 0.72 - root.rotation.y) * f;
+          root.scale.setScalar(1 - travel * 0.22 - entry * 0.09);
           root.rotation.x += (pitch - root.rotation.x) * f;
           root.position.y = (i ? 0 : 0.24) + Math.sin(time * 1.6 + i) * 0.075;
         }
-        model.animate(time, f);
+        model.animate(time, f, travel);
         const surface = renderer.domElement;
         if (surface.width < width || surface.height < height)
           renderer.setSize(
